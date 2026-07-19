@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IELTS Atelier — Vintage Edition</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        paper: '#F4F1EA', card: '#FCFAF5', border: '#D6CFC1', main: '#2C2621', muted: '#7A6F62',
+        accent: '#A33B20', success: '#2C4C3B', brass: '#B8860B',
+      },
+      fontFamily: {
+        serif: ['Merriweather', 'Georgia', 'serif'],
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        mono: ['Courier Prime', 'Courier New', 'monospace'],
+      },
+      boxShadow: { 'vintage': '4px 4px 0px 0px rgba(44, 38, 33, 0.1)', 'vintage-hover': '6px 6px 0px 0px rgba(44, 38, 33, 0.15)' }
+    }
+  }
+}
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&family=Inter:wght@400;500;600&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Inter', sans-serif; background: #F4F1EA; color: #2C2621; -webkit-font-smoothing: antialiased; }
+  ::-webkit-scrollbar { width: 8px; } ::-webkit-scrollbar-track { background: #F4F1EA; } ::-webkit-scrollbar-thumb { background: #D6CFC1; border-radius: 4px; }
+  .page { display: none; } .page.active { display: block; animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .nav-item { transition: all 0.2s ease; border-left: 3px solid transparent; }
+  .nav-item.active { background: #EBE6D9; border-left-color: #A33B20; color: #2C2621; font-weight: 600; }
+  .vintage-card { transition: all 0.2s ease; border: 1.5px solid #D6CFC1; }
+  .vintage-card:hover { box-shadow: 6px 6px 0px 0px rgba(44, 38, 33, 0.08); transform: translate(-2px, -2px); }
+  .highlight-word { background: #FDE68A; border-bottom: 2px solid #B8860B; cursor: pointer; padding: 0 4px; border-radius: 2px; transition: all 0.3s; }
+  .highlight-word.added { background: #D1E8D5; border-bottom: 2px solid #2C4C3B; color: #2C4C3B; cursor: default; }
+  @keyframes flyToVocab { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.2) translateY(-20px); opacity: 0.8; } 100% { transform: scale(0.5) translateX(-100px) translateY(-100px); opacity: 0; } }
+  .fly-anim { animation: flyToVocab 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .recording-pulse { animation: pulseRed 1.5s infinite; }
+  @keyframes pulseRed { 0% { box-shadow: 0 0 0 0 rgba(163, 59, 32, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(163, 59, 32, 0); } 100% { box-shadow: 0 0 0 0 rgba(163, 59, 32, 0); } }
+  input[type="range"].vintage-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; background: #D6CFC1; border-radius: 0; outline: none; cursor: pointer; }
+  input[type="range"].vintage-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #2C2621; cursor: pointer; border: 2px solid #F4F1EA; }
+  @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+  .shimmer { background: linear-gradient(90deg, #EBE6D9 25%, #D6CFC1 50%, #EBE6D9 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 4px; }
+  .typewriter-text { font-family: 'Courier Prime', monospace; letter-spacing: 0.05em; }
+  input[type="checkbox"] { appearance: none; width: 16px; height: 16px; border: 2px solid #D6CFC1; background: #FCFAF5; cursor: pointer; position: relative; }
+  input[type="checkbox"]:checked { background: #2C2621; border-color: #2C2621; }
+  input[type="checkbox"]:checked::after { content: '✓'; color: #F4F1EA; font-size: 12px; position: absolute; top: -2px; left: 2px; }
+  select.vintage-select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%232C2621' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; padding-right: 28px; }
+  
+  /* Exam Timer Pulse */
+  @keyframes timerPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+  .timer-warning { animation: timerPulse 1s infinite; color: #A33B20 !important; }
+</style>
+</head>
+<body class="antialiased selection:bg-brass selection:text-white">
+
+<!-- Setup Modal -->
+<div id="setupModal" class="fixed inset-0 z-[100] bg-black/60 flex items-center justify-center p-4 hidden">
+  <div class="bg-card border-2 border-main p-8 w-full max-w-md space-y-6 shadow-vintage">
+    <h2 class="text-2xl font-serif font-bold tracking-tight">Configure Your Journey</h2>
+    <p class="text-sm text-muted typewriter-text">EST. 100-DAY MASTER PLAN</p>
+    <div class="space-y-4">
+      <div><label class="text-xs text-muted uppercase tracking-widest font-bold">Start Date</label><input type="date" id="setupStart" class="w-full mt-2 bg-paper border border-border p-3 text-sm focus:outline-none focus:border-main"></div>
+      <div><label class="text-xs text-muted uppercase tracking-widest font-bold">IELTS Exam Date</label><input type="date" id="setupEnd" class="w-full mt-2 bg-paper border border-border p-3 text-sm focus:outline-none focus:border-main"></div>
+    </div>
+    <button onclick="saveSetup()" class="w-full py-3 bg-main text-paper font-serif font-bold text-sm hover:bg-opacity-90 transition border-2 border-main">Begin the Atelier</button>
+  </div>
+</div>
+
+<!-- Desktop Sidebar -->
+<aside class="hidden md:flex w-64 bg-card border-r-2 border-main flex-col fixed h-full z-50">
+  <div class="p-8 border-b border-border">
+    <h1 class="text-2xl font-serif font-bold tracking-tight text-main">Atelier<span class="text-accent">.</span></h1>
+    <p class="text-[10px] text-muted uppercase tracking-[0.2em] mt-1 font-bold typewriter-text">Language Studio</p>
+  </div>
+  <nav class="flex-1 px-4 py-6 space-y-6 overflow-y-auto">
+    <div class="space-y-1"><div class="nav-item active flex items-center gap-3 px-4 py-3 cursor-pointer text-sm text-muted hover:bg-paper" onclick="showPage('home', this)"><span class="font-serif text-lg">I.</span> Home</div></div>
+    <div class="space-y-1">
+      <p class="text-[10px] text-muted uppercase tracking-widest px-4 font-bold typewriter-text">Examinations</p>
+      <div class="nav-item flex items-center gap-3 px-4 py-3 cursor-pointer text-sm text-muted hover:bg-paper" onclick="showPage('listening', this)"><span class="font-serif text-lg">II.</span> Listening</div>
+      <div class="nav-item flex items-center gap-3 px-4 py-3 cursor-pointer text-sm text-muted hover:bg-paper" onclick="showPage('reading', this)"><span class="font-serif text-lg">III.</span> Reading</div>
+      <div class="nav-item flex items-center gap-3 px-4 py-3 cursor-pointer text-sm text-muted hover:bg-paper" onclick="showPage('writing', this)"><span class="font-serif text-lg">IV.</span> Writing</div>
+      <div class="nav-item flex items-center gap-3 px-4 py-3 cursor-pointer text-sm text-muted hover:bg-paper" onclick="showPage('speaking', this)"><span class="font-serif text-lg">V.</span> Speaking</div>
+    </div>
+    <div class="space-y-1">
+      <p class="text-[10px] text-muted uppercase tracking-widest px-4 font-bold typewriter-text">Archives</p>
+      <div class="nav-item flex items-center gap-3 px-4 py-3 cursor-pointer text-sm text-muted hover:bg-paper" onclick="showPage('vocab', this)"><span class="font-serif text-lg">VI.</span> Vocab Garden</div>
+    </div>
+  </nav>
+  <!-- Bonsai Pet -->
+  <div class="p-6 border-t border-border text-center bg-paper">
+    <p class="text-[10px] text-muted uppercase tracking-widest font-bold typewriter-text mb-2">Your Bonsai</p>
+    <div id="bonsaiVisual" class="text-4xl mb-1 transition-transform hover:scale-110 cursor-pointer">🌱</div>
+    <p class="text-[10px] text-muted font-serif italic" id="bonsaiStatus">Needs focus water.</p>
+  </div>
+</aside>
+
+<main class="md:ml-64 pb-24 md:pb-12 min-h-screen">
+  
+  <!-- PAGE: HOME -->
+  <section id="page-home" class="page active">
+    <div class="max-w-4xl mx-auto px-6 md:px-12 py-12 md:py-16 space-y-12">
+      <header class="space-y-2">
+        <p class="text-xs text-accent uppercase tracking-[0.3em] font-bold typewriter-text" id="streakDays">Day 00 of 100</p>
+        <h2 class="text-4xl md:text-5xl font-serif font-bold tracking-tight text-main">Good morning, Zhuofan.</h2>
+      </header>
+      
+      <!-- Daily Blind Box -->
+      <div class="bg-brass/10 border-2 border-brass p-6 shadow-vintage flex flex-col md:flex-row items-center justify-between gap-4">
+        <div>
+          <p class="text-[10px] text-brass uppercase tracking-widest font-bold typewriter-text mb-1">Daily Inspiration</p>
+          <p class="text-lg font-serif font-bold text-main" id="blindBoxText">"The secret of getting ahead is getting started."</p>
+        </div>
+        <button onclick="openBlindBox()" class="px-6 py-3 bg-brass text-paper font-serif font-bold text-sm border-2 border-brass hover:bg-opacity-90 transition shadow-vintage">🎁 Open New Box</button>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="bg-card border-2 border-main p-6 shadow-vintage">
+          <p class="text-[10px] text-muted uppercase tracking-widest font-bold typewriter-text mb-4">Yesterday's Report</p>
+          <div class="space-y-3 font-serif text-sm">
+            <div class="flex justify-between"><span>Listening S3</span><span class="text-accent font-bold">40% Accuracy</span></div>
+            <div class="flex justify-between"><span>Reading TFNG</span><span class="text-accent font-bold">2/5 Correct</span></div>
+            <div class="flex justify-between"><span>Speaking Part 2</span><span class="text-success font-bold">Fluent (7.0)</span></div>
+          </div>
+        </div>
+        <div class="bg-paper border-2 border-brass p-6 shadow-vintage">
+          <p class="text-[10px] text-brass uppercase tracking-widest font-bold typewriter-text mb-4">Today's Smart Review</p>
+          <div class="space-y-2">
+            <div class="p-2 bg-card border border-border text-xs font-bold">1. Listening S3: Academic discussions.</div>
+            <div class="p-2 bg-card border border-border text-xs font-bold">2. Reading: 'False' vs 'Not Given'.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-main text-paper border-2 border-main p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-vintage">
+        <div><p class="text-[10px] text-gray-400 uppercase tracking-widest font-bold typewriter-text mb-1">Examination Date</p><p class="text-3xl font-serif font-bold" id="examDateDisplay">Not Set</p></div>
+        <div class="text-center md:text-right"><p class="text-5xl font-serif font-bold" id="daysLeftDisplay">--</p><p class="text-sm text-gray-400 font-serif italic">days remaining</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE: LISTENING -->
+  <section id="page-listening" class="page">
+    <div class="max-w-4xl mx-auto px-6 md:px-12 py-12 space-y-8">
+      <header class="flex justify-between items-end">
+        <div><p class="text-[10px] text-muted uppercase tracking-widest font-bold typewriter-text mb-2">Section I - IV · 30 mins + 10 mins transfer</p><h2 class="text-3xl font-serif font-bold tracking-tight">Listening Examination</h2></div>
+      </header>
+      <!-- Exam Timer -->
+      <div class="bg-main text-paper p-3 flex justify-between items-center font-mono text-sm border-2 border-main shadow-vintage">
+        <span class="typewriter-text text-xs">EXAM TIME REMAINING</span>
+        <span id="examTimerDisplay" class="text-xl font-bold">40:00</span>
+        <div class="flex gap-2">
+          <button onclick="toggleExamTimer(40)" id="examTimerBtn" class="px-3 py-1 bg-paper text-main text-xs font-bold hover:bg-border">START</button>
+          <button onclick="resetExamTimer(40)" class="px-3 py-1 bg-accent text-paper text-xs font-bold">RESET</button>
+        </div>
+      </div>
+      <div id="listeningSections" class="space-y-8"></div>
+    </div>
+  </section>
+
+  <!-- PAGE: READING -->
+  <section id="page-reading" class="page">
+    <div class="max-w-7xl mx-auto px-6 md:px-12 py-12 space-y-8">
+      <header class="flex justify-between items-end">
+        <div><p class="text-[10px] text-muted uppercase tracking-widest font-bold typewriter-text mb-2">Section II · 60 mins (No extra transfer time)</p><h2 class="text-3xl font-serif font-bold tracking-tight">Reading Canvas</h2></div>
+      </header>
+      <!-- Exam Timer -->
+      <div class="bg-main text-paper p-3 flex justify-between items-center font-mono text-sm border-2 border-main shadow-vintage">
+        <span class="typewriter-text text-xs">EXAM TIME REMAINING</span>
+        <span id="examTimerDisplay" class="text-xl font-bold">60:00</span>
+        <div class="flex gap-2">
+          <button onclick="toggleExamTimer(60)" id="examTimerBtn" class="px-3 py-1 bg-paper text-main text-xs font-bold hover:bg-border">START</button>
+          <button onclick="resetExamTimer(60)" class="px-3 py-1 bg-accent text-paper text-xs font-bold">RESET</button>
+        </div>
+      </div>
+
+      <div class="bg-card border-2 border-main p-6 shadow-vintage">
+        <div class="flex flex-wrap gap-2 mb-6">
+          <button class="px-4 py-2 bg-main text-paper text-xs font-serif font-bold border-2 border-main">Cambridge Bank</button>
+          <label class="px-4 py-2 bg-paper text-main text-xs font-serif font-bold border-2 border-border hover:border-main cursor-pointer transition">📸 Upload Image (OCR)<input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this)"></label>
+        </div>
+        <div id="readingImportArea" class="hidden">
+          <div class="grid md:grid-cols-2 gap-6">
+            <div><p class="text-[10px] text-muted uppercase tracking-widest font-bold typewriter-text mb-3">Uploaded Source</p><img id="uploadPreview" class="w-full border-2 border-border shadow-vintage" src="" alt="Uploaded"></div>
+            <div><p class="text-[10px] text-muted uppercase tracking-widest font-bold typewriter-text mb-3">AI Extraction</p><div id="aiAnalysisContent"><div class="space-y-3"><div class="h-4 shimmer w-3/4"></div><div class="h-4 shimmer w-full"></div></div></div></div>
+          </div>
+        </div>
+      </div>
+      <div id="readingCanvas" class="grid lg:grid-cols-12 gap-8">
+        <div class="lg:col-span-7 bg-card border-2 border-main p-8 shadow-vintage">
+          <p class="text-[10px] text-muted uppercase tracking-widest font-bold typewriter-text mb-4">Passage Text</p>
+          <p id="readingText" class="text-base leading-relaxed text-main font-serif mb-8"></p>
+          <div class="pt-6 border-t-2 border-border">
+            <p class="text-sm font-serif font-bold mb-3">Statement:</p>
+            <p id="readingStatement" class="text-sm text-muted italic mb-6 font-serif"></p>
+            <div class="flex gap-3">
+              <button onclick="checkTFNG(this, 'T')" class="flex-1 py-2.5 bg-paper border-2 border-border font-serif text-sm font-bold hover:border-main transition">True</button>
+              <button onclick="checkTFNG(this, 'F')" class="flex-1 py-2.5 bg-paper border-2 border-border font-serif text-sm font-bold hover:border-main transition">False</button>
+              <button onclick="checkTFNG(this, 'NG')" class="flex-1 py-2.5 bg-paper border-2 border-border font-serif text-sm font-bold hover:border-main transition">Not Given</button>
+            </div>
+            <div id="tfngFb" class="mt-4 text-sm hidden font-serif"></div>
+          </div>
+        </div>
+        <div class="lg:col-span-5 space-y-6">
+          <div class="bg-card border-2 border-main p-6 shadow-vintage">
+            <p class="text-[10px] text-muted uppercase tracking-widest font-bold typewriter-text mb-3">AI Logic Analysis</p>
+            <div id="readingLogic" class="space-y-4 text-sm font-serif"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE: WRITING -->
+  <section id="page-writing" class="page">
+    <div class="max-w-5xl mx-auto px-6 md:px-12 py-12 space-y-8">
+      <header class="flex justify-between items-end">
+        <div><p class="text-[10px] text-muted uppercase tracking-widest font-bold typewriter-text mb-2">Section III · 60 mins total</p><h2 class="text-3xl font-serif font-bold tracking-tight">Writing Tasks</h2></div>
+      </header>
+      <!-- Exam Timer -->
+      <div class="bg-main text-paper p-3 flex justify-between items-center font-mono text-sm border-2 border-main shadow-vintage">
+        <span class="typewriter-text text-xs">EXAM TIME REMAINING</span>
+        <span id="examTimerDisplay" class="text-xl font-bold">60:00</span>
+        <div class="flex gap-2">
+          <button onclick="toggleExamTimer(60)" id="examTimerBtn" class="px-3 py-1 bg-paper text-main text-xs font-bold hover:bg-border">START</button>
+          <button onclick="resetExamTimer(60)" class="px-3 py-1 bg-accent text-paper text-xs font-bold">RESET</button>
+        </div>
+      </div>
+
+      <div class="flex gap-4 border-b-2 border-main pb-2 mb-6">
+        <button class="write-tab px-4 py-2 text-sm font-serif font-bold text-accent border-b-2 border-accent -mb-[2px]" onclick="switchWriteTab(1, this)">Task 1 (20 mins)</button>
+        <button class="write-tab px-4 py-2 text-sm font-serif font-bold text-muted" onclick="switchWriteTab(2, this)">Task 2 (40 mins)</button>
+      </div>
+      
+      <div id="writeTask1" class="grid md:grid-cols-2 gap-6">
+        <!-- Chart Area -->
+        <div class="bg-card border-2 border-main p-6 shadow-vintage">
+          <div class="flex justify-between items-center mb-4">
+            <p class="text-[10px] text-muted uppercase tracking-widest font-bold typewriter-text">Visual Data</p>
+            <select onchange="renderTask1Chart(this.value)" class="vintage-select bg-paper border border-border p-1 text-xs font-serif">
+              <option value="line">Line Graph</option>
+              <option value="bar">Bar Chart</option>
+              <option value="pie">Pie Chart</option>
+            </select>
+          </div>
+          <div class="bg-paper p-4 border border-border">
+            <canvas id="task1Chart"></canvas>
+          </div>
+          <p class="text-xs text-muted font-serif italic mt-4 text-center">Fig 1. Changes in annual car sales and fuel consumption (1990-2010).</p>
+        </div>
+        <!-- Input Area -->
+        <div class="bg-card border-2 border-main p-6 shadow-vintage">
+          <p class="text-sm text-muted italic mb-4 font-serif">"The charts below show the changes in annual car sales and the amount of fuel consumed in three different countries between 1990 and 2010..."</p>
+          <textarea class="w-full h-48 bg-paper border-2 border-border p-4 text-sm leading-relaxed focus:outline-none focus:border-main resize-none font-serif" placeholder="Write at least 150 words..."></textarea>
+        </div>
+      </div>
+      
+      <div id="writeTask2" class="hidden bg-card border-2 border-main p-8 shadow-vintage">
+        <p class="text-sm text-muted italic mb-6 font-serif">"Some people believe that the proliferation of artificial intelligence will inevitably lead to widespread unemployment. To what extent do you agree or disagree?"</p>
+        <textarea class="w-full h-64 bg-paper border-2 border-border p-6 text-base leading-relaxed focus:outline-none focus:border-main resize-none font-serif" placeholder="Write at least 250 words..."></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE: SPEAKING -->
+  <section id="page-speaking" class="page">
+    <div class="max-w-4xl mx-auto px-6 md:px-12 py-12 space-y-8">
+      <header class="flex justify-between items-end">
+        <div><p class="text-[10px] text-muted uppercase tracking-widest font-bold typewriter-text mb-2">Section IV · 11-14 mins (1v1)</p><h2 class="text-3xl font-serif font-bold tracking-tight">Speaking Examination</h2></div>
+        <button onclick="startFullMock()" class="px-6 py-3 bg-accent text-paper font-serif font-bold text-sm shadow-vintage hover:bg-opacity-90 transition border-2 border-accent">🔴 Start Full Exam</button>
+      </header>
+      <div class="bg-card border-2 border-main p-8 shadow-vintage">
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-3"><span class="w-8 h-8 bg-main text-paper flex items-center justify-center font-serif font-bold text-sm">1</span><h3 class="text-xl font-serif font-bold">Part 1: Introduction (4-5 mins)</h3></div>
+          <div class="text-right"><p class="text-xs text-muted typewriter-text">EXAM TIMER</p><p class="text-xl font-mono font-bold text-accent" id="part1Timer">4:30</p></div>
+        </div>
+        <div class="space-y-4" id="part1Questions"></div>
+      </div>
+      <div class="bg-card border-2 border-main p-8 shadow-vintage">
+        <div class="flex items-center gap-3 mb-6"><span class="w-8 h-8 bg-main text-paper flex items-center justify-center font-serif font-bold text-sm">2</span><h3 class="text-xl font-serif font-bold">Part 2: Long Turn (3-4 mins)</h3></div>
+        <div class="grid md:grid-cols-2 gap-6">
+          <div class="bg-paper border-2 border-border p-6">
+            <p class="text-[10px] text-accent uppercase font-bold typewriter-text mb-2">Cue Card</p>
+            <p id="part2Topic" class="text-base font-serif font-bold mb-4"></p>
+            <ul id="part2Bullets" class="text-sm text-muted space-y-1 font-serif italic"></ul>
+          </div>
+          <div class="flex flex-col items-center justify-center text-center">
+            <p class="text-xs text-muted uppercase font-bold typewriter-text mb-2" id="part2Status">Preparation Time</p>
+            <p class="text-5xl font-mono font-bold text-main mb-4" id="part2Timer">1:00</p>
+            <button id="part2Btn" onclick="togglePart2()" class="px-8 py-3 bg-main text-paper font-serif font-bold text-sm hover:bg-opacity-90 transition border-2 border-main">Start 1 min Prep</button>
+          </div>
+        </div>
+      </div>
+      <div class="bg-card border-2 border-main p-8 shadow-vintage">
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-3"><span class="w-8 h-8 bg-main text-paper flex items-center justify-center font-serif font-bold text-sm">3</span><h3 class="text-xl font-serif font-bold">Part 3: Discussion (4-5 mins)</h3></div>
+          <div class="text-right"><p class="text-xs text-muted typewriter-text">EXAM TIMER</p><p class="text-xl font-mono font-bold text-accent" id="part3Timer">4:30</p></div>
+        </div>
+        <div class="space-y-4" id="part3Questions"></div>
+      </div>
+      <div id="speakingAnalysis" class="hidden bg-card border-2 border-brass p-8 shadow-vintage">
+        <p class="text-[10px] text-brass uppercase tracking-widest font-bold typewriter-text mb-4">Examiner's AI Analysis Report</p>
+        <div id="analysisContent" class="space-y-4 font-serif text-sm"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE: VOCAB -->
+  <section id="page-vocab" class="page">
+    <div class="max-w-4xl mx-auto px-6 md:px-12 py-12">
+      <header class="mb-12"><p class="text-[10px] text-muted uppercase tracking-widest font-bold typewriter-text mb-2">Archives</p><h2 class="text-3xl font-serif font-bold tracking-tight">Vocabulary Garden</h2></header>
+      <div id="vocabList" class="grid md:grid-cols-2 gap-6">
+        <div class="md:col-span-2 bg-card border-2 border-main p-16 shadow-vintage flex flex-col items-center justify-center text-center">
+          <div class="w-20 h-20 bg-paper border-2 border-border flex items-center justify-center text-4xl mb-6">🌱</div>
+          <h3 class="text-xl font-serif font-bold text-main mb-2">Your garden is empty.</h3>
+          <p class="text-sm text-muted max-w-sm mb-8 font-serif italic">Highlight words in the Reading Canvas to plant them here.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Mobile Bottom Nav -->
+<nav class="md:hidden fixed bottom-0 left-0 right-0 bg-card border-t-2 border-main flex justify-around py-3 z-50">
+  <button onclick="showPage('home', this)" class="flex flex-col items-center gap-1 text-accent"><span class="font-serif text-xl">I</span><span class="text-[10px] font-bold typewriter-text">HOME</span></button>
+  <button onclick="showPage('reading', this)" class="flex flex-col items-center gap-1 text-muted"><span class="font-serif text-xl">III</span><span class="text-[10px] font-medium typewriter-text">READ</span></button>
+  <button onclick="toggleFocusMode()" class="flex flex-col items-center gap-1 -mt-6"><div class="w-14 h-14 bg-accent text-paper flex items-center justify-center text-2xl shadow-vintage border-2 border-accent">▶</div><span class="text-[10px] font-bold text-main mt-1 typewriter-text">FOCUS</span></button>
+  <button onclick="showPage('speaking', this)" class="flex flex-col items-center gap-1 text-muted"><span class="font-serif text-xl">V</span><span class="text-[10px] font-medium typewriter-text">SPEAK</span></button>
+  <button onclick="showPage('vocab', this)" class="flex flex-col items-center gap-1 text-muted"><span class="font-serif text-xl">VI</span><span class="text-[10px] font-medium typewriter-text">WORDS</span></button>
+</nav>
+
+<!-- Focus Mode Overlay -->
+<div id="focusMode" class="fixed inset-0 z-[200] bg-paper flex flex-col items-center justify-center hidden transition-all duration-300">
+  <button onclick="toggleFocusMode()" class="absolute top-8 right-8 w-10 h-10 bg-card border-2 border-main flex items-center justify-center text-main hover:bg-main hover:text-paper transition font-serif font-bold">✕</button>
+  <div class="text-center space-y-8 max-w-lg w-full px-6">
+    <p class="text-[10px] text-muted uppercase tracking-[0.3em] font-bold typewriter-text">Deep Work Session</p>
+    <h2 class="text-3xl font-serif font-bold text-main">Focus Mode</h2>
+    <div class="relative w-48 h-48 mx-auto">
+      <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#D6CFC1" stroke-width="2" /><circle id="focusRing" cx="50" cy="50" r="45" fill="none" stroke="#A33B20" stroke-width="4" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="283" class="transition-all duration-1000" /></svg>
+      <div class="absolute inset-0 flex items-center justify-center"><span id="focusTimer" class="text-4xl font-mono font-bold text-main">25:00</span></div>
+    </div>
+    <button id="focusBtn" onclick="toggleFocusTimer()" class="w-full py-4 bg-main text-paper font-serif font-bold text-base hover:bg-opacity-90 transition border-2 border-main">Start 25 min</button>
+    <!-- Ambient Sound Toggle -->
+    <button onclick="toggleAmbient()" id="ambientBtn" class="text-xs text-muted underline hover:text-main">📻 Turn on Rain Sounds</button>
+  </div>
+</div>
+
+<div id="toastContainer" class="fixed top-6 right-6 z-[300] flex flex-col gap-2 pointer-events-none"></div>
+
+<script>
+  // ==========================================
+  // 1. DATA BANKS
+  // ==========================================
+  const listeningBank = {
+    1: { title: 'Section 1: Accommodation Enquiry', desc: 'Note Completion', audio: "Hello, I'm calling about the studio apartment. The rent is 850 pounds per month, and we require a deposit of 400 pounds. You can move in on the 16th of October.", questions: [{ type: 'fill', label: 'Monthly Rent: £', answer: '850' }, { type: 'fill', label: 'Deposit: £', answer: '400' }, { type: 'fill', label: 'Move-in date: ', answer: '16th' }] },
+    2: { title: 'Section 2: City Museum Tour', desc: 'Matching / Map Logic', audio: "Welcome to the City Museum. The Gift Shop is directly on your right. Walk straight past the reception to find the Ancient Egypt exhibition. The Cafe is on the first floor.", questions: [{ type: 'match', label: 'Gift Shop', options: ['Right of main hall', 'Past reception', 'First floor'], answer: 0 }, { type: 'match', label: 'Ancient Egypt', options: ['Right of main hall', 'Past reception', 'First floor'], answer: 1 }, { type: 'match', label: 'Cafe', options: ['Right of main hall', 'Past reception', 'First floor'], answer: 2 }] },
+    3: { title: 'Section 3: Dissertation Methodology', desc: 'Multiple Choice & Sentence', audio: "Tutor: Relying solely on surveys is risky. Student: I will add focus groups. Tutor: And include a literature review of recent journals. Student: I will also use statistical software.", questions: [{ type: 'mcq-multi', label: 'Which TWO methods will the student use?', options: ['Surveys only', 'Focus groups', 'Textbooks review', 'Statistical software'], answers: [1, 3] }, { type: 'fill', label: 'The tutor insists on reviewing recent ', answer: 'journals' }] },
+    4: { title: 'Section 4: Urban Heat Island Effect', desc: 'Summary Completion (ONE WORD ONLY)', audio: "The urban heat island effect occurs when city infrastructure absorbs solar radiation. The lack of vegetation reduces evapotranspiration. Therefore, planting trees is a crucial mitigation strategy.", questions: [{ type: 'summary', text: 'City materials absorb [1] ______, causing temperature rises. The absence of plants reduces [2] ______. A key solution is planting [3] ______.', answers: ['solar radiation', 'evapotranspiration', 'trees'] }] }
+  };
+
+  const readingBank = [
+    { text: `The <span class="highlight-word" onclick="addWord(this, 'proliferation', 'n', '激增/扩散')">proliferation</span> of fast fashion has precipitated a <span class="highlight-word" onclick="addWord(this, 'paradigm shift', 'phrase', '范式转变')">paradigm shift</span> in consumer behavior. Shoppers are drawn to <span class="highlight-word" onclick="addWord(this, 'ephemeral', 'adj', '短暂的')">ephemeral</span> trends rather than durability.`, statement: "Modern consumers prefer purchasing high-quality garments designed to last.", correct: 'F', logic: `<p class="font-bold text-main mb-1">Logic Trap: Direct Contradiction</p><p class="text-muted">Text says shoppers are drawn to "ephemeral trends" rather than durability.</p>` },
+    { text: `While <span class="highlight-word" onclick="addWord(this, 'ubiquitous', 'adj', '无处不在的')">ubiquitous</span> in education, AI's impact on <span class="highlight-word" onclick="addWord(this, 'cognitive development', 'phrase', '认知发展')">cognitive development</span> remains largely <span class="highlight-word" onclick="addWord(this, 'empirical', 'adj', '实证的')">empirical</span> unexplored.`, statement: "Extensive empirical studies have conclusively proven AI negatively impacts critical thinking.", correct: 'NG', logic: `<p class="font-bold text-main mb-1">Logic Trap: Over-inference</p><p class="text-muted">Text states the impact is "largely unexplored".</p>` }
+  ];
+
+  const speakingBank = {
+    part1: [["Let's talk about your hometown. Where is it?", "What is the most interesting part of your hometown?"]],
+    part2: [{ topic: "Describe a time when you had to wait for something important.", bullets: ["What you waited for", "Why you had to wait", "What you did while waiting"] }],
+    part3: [["Do you think people are less patient nowadays?", "How has technology changed the way we wait?"]]
+  };
+
+  const blindBoxQuotes = [
+    "The secret of getting ahead is getting started.",
+    "Consistency beats intensity. Show up every day.",
+    "Don't watch the clock; do what it does. Keep going.",
+    "It always seems impossible until it's done.",
+    "Success is the sum of small efforts, repeated day in and day out.",
+    "You don't have to be great to start, but you have to start to be great."
+  ];
+
+  // ==========================================
+  // 2. STATE & INIT
+  // ==========================================
+  let state = JSON.parse(localStorage.getItem('ielts_state')) || { start: null, end: null, focusSessions: 0 };
+  let task1ChartInstance = null;
+  let examTimerInterval = null;
+  let examTimerSec = 0;
+  let ambientAudio = null;
+
+  function init() {
+    if (!state.start || !state.end) {
+      document.getElementById('setupModal').classList.remove('hidden');
+      const t = new Date(), f = new Date(); f.setDate(t.getDate() + 100);
+      document.getElementById('setupStart').valueAsDate = t; document.getElementById('setupEnd').valueAsDate = f;
+    } else { updateDashboard(); renderListening(); renderReading(); renderSpeaking(); renderTask1Chart('line'); updateBonsai(); }
+  }
+
+  function saveSetup() { state.start = document.getElementById('setupStart').value; state.end = document.getElementById('setupEnd').value; localStorage.setItem('ielts_state', JSON.stringify(state)); document.getElementById('setupModal').classList.add('hidden'); updateDashboard(); }
+  
+  function updateDashboard() {
+    const s = new Date(state.start), e = new Date(state.end), t = new Date();
+    const daysLeft = Math.max(0, Math.ceil((e - t) / 86400000));
+    const daysPassed = Math.max(0, Math.ceil((t - s) / 86400000));
+    document.getElementById('daysLeftDisplay').textContent = daysLeft;
+    document.getElementById('streakDays').textContent = `Day ${daysPassed} of 100`;
+    document.getElementById('examDateDisplay').textContent = e.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+  }
+
+  // ==========================================
+  // 3. NAVIGATION & EXAM TIMER
+  // ==========================================
+  function showPage(id, el) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    document.querySelectorAll('aside .nav-item').forEach(n => n.classList.remove('active'));
+    if(el && el.closest('aside')) el.classList.add('active');
+    else { const match = document.querySelector(`aside .nav-item[onclick*="${id}"]`); if(match) match.classList.add('active'); }
+    document.querySelectorAll('nav button').forEach(b => { b.classList.remove('text-accent'); b.classList.add('text-muted'); });
+    if(el && el.closest('nav')) { el.classList.remove('text-muted'); el.classList.add('text-accent'); }
+    
+    // Reset exam timer when switching pages
+    if(examTimerInterval) { clearInterval(examTimerInterval); examTimerInterval = null; }
+    document.querySelectorAll('#examTimerBtn').forEach(b => b.textContent = 'START');
+    document.querySelectorAll('#examTimerDisplay').forEach(d => d.classList.remove('timer-warning'));
+  }
+
+  function toggleExamTimer(totalMins) {
+    const display = document.getElementById('examTimerDisplay');
+    const btn = document.getElementById('examTimerBtn');
+    
+    if(examTimerInterval) {
+      clearInterval(examTimerInterval); examTimerInterval = null; btn.textContent = 'RESUME'; return;
+    }
+    
+    if(examTimerSec === 0) examTimerSec = totalMins * 60;
+    btn.textContent = 'PAUSE';
+    
+    examTimerInterval = setInterval(() => {
+      examTimerSec--;
+      const m = Math.floor(examTimerSec/60), s = (examTimerSec%60).toString().padStart(2,'0');
+      display.textContent = `${m}:${s}`;
+      
+      if(examTimerSec <= 60) display.classList.add('timer-warning'); // Last minute warning
+      
+      if(examTimerSec <= 0) {
+        clearInterval(examTimerInterval); examTimerInterval = null;
+        display.textContent = "TIME'S UP!";
+        btn.textContent = 'START';
+        showToast('Pencils down! Time is up.', 'error');
+      }
+    }, 1000);
+  }
+
+  function resetExamTimer(totalMins) {
+    if(examTimerInterval) { clearInterval(examTimerInterval); examTimerInterval = null; }
+    examTimerSec = totalMins * 60;
+    const m = Math.floor(examTimerSec/60), s = (examTimerSec%60).toString().padStart(2,'0');
+    document.getElementById('examTimerDisplay').textContent = `${m}:${s}`;
+    document.getElementById('examTimerDisplay').classList.remove('timer-warning');
+    document.getElementById('examTimerBtn').textContent = 'START';
+  }
+
+  // ==========================================
+  // 4. LISTENING & READING & SPEAKING (Kept intact)
+  // ==========================================
+  function renderListening() {
+    const container = document.getElementById('listeningSections');
+    container.innerHTML = Object.keys(listeningBank).map((sec, i) => {
+      const d = listeningBank[sec]; let questionsHTML = '';
+      d.questions.forEach((q, qIdx) => {
+        if (q.type === 'fill') questionsHTML += `<div class="flex items-center gap-2 mb-3"><span class="text-xs font-mono font-bold text-muted w-6">${qIdx+1}.</span><span class="text-sm font-serif">${q.label}</span><input type="text" data-ans="${q.answer}" class="flex-1 bg-paper border-b-2 border-border p-1 text-sm focus:outline-none focus:border-main font-serif"></div>`;
+        else if (q.type === 'match') questionsHTML += `<div class="flex items-center gap-2 mb-3"><span class="text-xs font-mono font-bold text-muted w-6">${qIdx+1}.</span><span class="text-sm font-serif flex-1">${q.label}</span><select data-ans="${q.answer}" class="vintage-select bg-paper border-2 border-border p-1 text-xs font-serif"><option value="">Select...</option>${q.options.map((opt, oIdx) => `<option value="${oIdx}">${opt}</option>`).join('')}</select></div>`;
+        else if (q.type === 'mcq-multi') questionsHTML += `<div class="mb-3"><p class="text-sm font-serif font-bold mb-2">${qIdx+1}. ${q.label} <span class="text-xs text-accent">(Choose TWO)</span></p><div class="grid grid-cols-2 gap-2">${q.options.map((opt, oIdx) => `<label class="flex items-center gap-2 text-sm font-serif cursor-pointer"><input type="checkbox" data-idx="${oIdx}" class="mcq-check"> ${opt}</label>`).join('')}</div></div>`;
+        else if (q.type === 'summary') { const summaryText = q.text.replace(/\[(\d+)\]/g, (match, num) => `<input type="text" data-ans="${q.answers[num-1]}" class="inline-block w-24 bg-paper border-b-2 border-border mx-1 px-1 text-sm text-center focus:outline-none focus:border-main font-serif" placeholder="${num}">`); questionsHTML += `<div class="mb-3"><p class="text-[10px] text-accent uppercase font-bold typewriter-text mb-2">Summary (ONE WORD ONLY)</p><p class="text-sm font-serif leading-relaxed">${summaryText}</p></div>`; }
+      });
+      return `<div class="bg-card border-2 border-main p-6 shadow-vintage"><div class="flex items-center justify-between mb-4"><div class="flex items-center gap-4"><span class="w-10 h-10 bg-main text-paper flex items-center justify-center font-serif font-bold text-sm">S${sec}</span><div><h3 class="font-serif font-bold text-main">${d.title}</h3><p class="text-xs text-muted font-serif italic">${d.desc}</p></div></div></div><div class="flex items-center gap-4 mb-6"><button onclick="playAudio(this, \`${d.audio.replace(/`/g, '\\`')}\`)" class="w-12 h-12 bg-accent text-paper flex items-center justify-center text-lg shadow-vintage hover:bg-opacity-90 transition border-2 border-accent">▶</button><div class="flex-1"><input type="range" class="vintage-slider" min="0" max="100" value="0"></div></div><div class="listening-questions space-y-2">${questionsHTML}</div><button onclick="checkListening(this, ${sec})" class="mt-6 px-6 py-2 bg-main text-paper font-serif font-bold text-sm border-2 border-main hover:bg-opacity-90 transition">Check Answers</button><div class="listening-fb mt-4 text-sm hidden font-serif p-4 bg-paper border border-border"></div></div>`;
+    }).join('');
+  }
+  function playAudio(btn, text) { if ('speechSynthesis' in window) { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; u.rate = 0.9; btn.innerHTML = '⏸'; u.onend = () => { btn.innerHTML = '▶'; }; window.speechSynthesis.speak(u); } }
+  function checkListening(btn, sec) {
+    const container = btn.closest('.bg-card'); const questions = listeningBank[sec].questions; const fb = container.querySelector('.listening-fb');
+    let correct = 0, total = 0; let feedbackHTML = '<p class="font-bold mb-2">Answer Key:</p><ul class="space-y-1 text-xs">';
+    let inputIdx = 0;
+    questions.forEach((q, qIdx) => {
+      if (q.type === 'fill') { total++; const input = container.querySelectorAll('input[type="text"]')[inputIdx]; const userAns = input.value.trim().toLowerCase(); if (userAns === q.answer.toLowerCase()) { correct++; input.classList.add('border-success', 'text-success'); feedbackHTML += `<li class="text-success">✓ ${q.answer}</li>`; } else { input.classList.add('border-accent', 'text-accent'); feedbackHTML += `<li class="text-accent">✗ Correct: <b>${q.answer}</b></li>`; } inputIdx++; } 
+      else if (q.type === 'match') { total++; const select = container.querySelectorAll('select')[qIdx]; if(parseInt(select.value) === parseInt(select.dataset.ans)) { correct++; select.classList.add('border-success'); feedbackHTML += `<li class="text-success">✓ ${q.options[q.answer]}</li>`; } else { select.classList.add('border-accent'); feedbackHTML += `<li class="text-accent">✗ Correct: <b>${q.options[q.answer]}</b></li>`; } } 
+      else if (q.type === 'mcq-multi') { total++; const checks = container.querySelectorAll('.mcq-check'); const selected = Array.from(checks).filter(c => c.checked).map(c => parseInt(c.dataset.idx)).sort(); if (JSON.stringify(selected) === JSON.stringify(q.answers.sort())) { correct++; feedbackHTML += `<li class="text-success">✓ Correct selection</li>`; } else { feedbackHTML += `<li class="text-accent">✗ Missed or wrong selection</li>`; } } 
+      else if (q.type === 'summary') { const summaryInputs = container.querySelectorAll('.listening-questions input[type="text"]'); const startIdx = summaryInputs.length - q.answers.length; q.answers.forEach((ans, aIdx) => { total++; const input = summaryInputs[startIdx + aIdx]; if (input.value.trim().toLowerCase() === ans.toLowerCase()) { correct++; input.classList.add('border-success'); feedbackHTML += `<li class="text-success">✓ [${aIdx+1}] ${ans}</li>`; } else { input.classList.add('border-accent'); feedbackHTML += `<li class="text-accent">✗ [${aIdx+1}] <b>${ans}</b></li>`; } }); }
+    });
+    fb.classList.remove('hidden'); fb.innerHTML = `<p class="text-lg font-bold mb-2">Score: ${correct} / ${total}</p>` + feedbackHTML + '</ul>';
+  }
+
+  let currentReading = null;
+  function renderReading() { currentReading = readingBank[Math.floor(Math.random() * readingBank.length)]; document.getElementById('readingText').innerHTML = currentReading.text; document.getElementById('readingStatement').textContent = currentReading.statement; document.getElementById('readingLogic').innerHTML = currentReading.logic; }
+  function handleImageUpload(input) { if(input.files && input.files[0]) { const reader = new FileReader(); reader.onload = e => { document.getElementById('uploadPreview').src = e.target.result; document.getElementById('readingImportArea').classList.remove('hidden'); simulateAIAnalysis(); }; reader.readAsDataURL(input.files[0]); } }
+  function simulateAIAnalysis() { const content = document.getElementById('aiAnalysisContent'); content.innerHTML = `<div class="space-y-3"><div class="h-4 shimmer w-3/4"></div><div class="h-4 shimmer w-full"></div></div>`; setTimeout(() => { content.innerHTML = `<div class="p-4 bg-success/10 border-2 border-success/30"><p class="text-xs font-bold text-success uppercase typewriter-text mb-1">AI Extraction Complete</p></div>`; }, 1500); }
+  function addWord(el, word, type, cn) { if(el.classList.contains('added')) return; el.classList.add('fly-anim'); setTimeout(() => { el.classList.remove('fly-anim'); el.classList.add('added'); el.onclick = null; }, 500); showToast(`"${word}" planted.`, 'success'); const list = document.getElementById('vocabList'); if(list.querySelector('.md\\:col-span-2')) list.innerHTML = ''; list.innerHTML += `<div class="bg-card border-2 border-main p-6 shadow-vintage"><p class="text-xl font-serif font-bold text-main">${word}</p><p class="text-sm text-muted mt-1 font-serif italic">${cn}</p></div>`; }
+  function checkTFNG(el, chosen) { const fb = document.getElementById('tfngFb'); fb.classList.remove('hidden'); if(chosen === currentReading.correct) { el.classList.add('bg-main', 'text-paper', 'border-main'); fb.innerHTML = `<p class="text-success font-bold">✅ Correct.</p>`; } else { el.classList.add('border-accent', 'text-accent'); fb.innerHTML = `<p class="text-accent font-bold">❌ Incorrect.</p>`; } document.querySelectorAll('#readingCanvas button').forEach(b => { if(b.textContent.match(/True|False|Not/)) b.onclick = null; }); }
+
+  function switchWriteTab(task, el) { document.querySelectorAll('.write-tab').forEach(t => { t.classList.remove('text-accent', 'border-b-2', 'border-accent'); t.classList.add('text-muted'); }); el.classList.add('text-accent', 'border-b-2', 'border-accent'); el.classList.remove('text-muted'); document.getElementById('writeTask1').classList.toggle('hidden', task !== 1); document.getElementById('writeTask2').classList.toggle('hidden', task !== 2); }
+
+  let part1Int, part3Int, part1Sec = 270, part3Sec = 270; 
+  function renderSpeaking() { const p1 = speakingBank.part1[0]; document.getElementById('part1Questions').innerHTML = p1.map(q => `<div class="p-4 bg-paper border-2 border-border flex justify-between items-center"><p class="text-sm font-serif font-medium">${q}</p><button onclick="toggleRec(this)" class="w-10 h-10 bg-main text-paper flex items-center justify-center border-2 border-main hover:bg-accent hover:border-accent transition">🎙️</button></div>`).join(''); const p2 = speakingBank.part2[0]; document.getElementById('part2Topic').textContent = p2.topic; document.getElementById('part2Bullets').innerHTML = p2.bullets.map(b => `<li>• ${b}</li>`).join(''); const p3 = speakingBank.part3[0]; document.getElementById('part3Questions').innerHTML = p3.map(q => `<div class="p-4 bg-paper border-2 border-border flex justify-between items-center"><p class="text-sm font-serif font-medium">${q}</p><button onclick="toggleRec(this)" class="w-10 h-10 bg-main text-paper flex items-center justify-center border-2 border-main hover:bg-accent hover:border-accent transition">🎙️</button></div>`).join(''); }
+  function startExamTimer(part) { const secVar = part === 1 ? 'part1Sec' : 'part3Sec'; const intVar = part === 1 ? 'part1Int' : 'part3Int'; const timerId = part === 1 ? 'part1Timer' : 'part3Timer'; if(window[intVar]) return; window[intVar] = setInterval(() => { window[secVar]--; const m = Math.floor(window[secVar]/60), s = (window[secVar]%60).toString().padStart(2,'0'); document.getElementById(timerId).textContent = `${m}:${s}`; if(window[secVar] <= 0) { clearInterval(window[intVar]); document.getElementById(timerId).textContent = "TIME'S UP"; document.getElementById(timerId).classList.add('text-accent'); } }, 1000); }
+  function startFullMock() { showToast('Full Mock Started.', 'info'); startExamTimer(1); }
+  let mediaRecorder, audioChunks = [], isRecording = false;
+  async function toggleRec(btn) { if (!isRecording) { try { const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); mediaRecorder = new MediaRecorder(stream); audioChunks = []; mediaRecorder.ondataavailable = e => audioChunks.push(e.data); mediaRecorder.onstop = () => { stream.getTracks().forEach(t => t.stop()); btn.classList.remove('bg-accent', 'border-accent', 'recording-pulse'); btn.classList.add('bg-main', 'border-main'); btn.innerHTML = '🎙️'; document.getElementById('speakingAnalysis').classList.remove('hidden'); generateAIAnalysis(); }; mediaRecorder.start(); isRecording = true; btn.classList.remove('bg-main', 'border-main'); btn.classList.add('bg-accent', 'border-accent', 'recording-pulse'); btn.innerHTML = '⏹'; } catch (e) { showToast('Mic denied.', 'error'); } } else { mediaRecorder.stop(); isRecording = false; } }
+  function generateAIAnalysis() { document.getElementById('analysisContent').innerHTML = `<div class="grid grid-cols-4 gap-4 mb-6"><div class="text-center p-3 bg-paper border border-border"><p class="text-[10px] text-muted uppercase">FC</p><p class="text-xl font-bold text-main">6.5</p></div><div class="text-center p-3 bg-paper border border-border"><p class="text-[10px] text-muted uppercase">LR</p><p class="text-xl font-bold text-main">7.0</p></div><div class="text-center p-3 bg-paper border border-border"><p class="text-[10px] text-muted uppercase">GRA</p><p class="text-xl font-bold text-accent">6.0</p></div><div class="text-center p-3 bg-paper border border-border"><p class="text-[10px] text-muted uppercase">PR</p><p class="text-xl font-bold text-main">7.0</p></div></div><div class="space-y-4"><div><p class="font-bold text-main mb-1">Fluency (6.5):</p><p class="text-muted">Relied heavily on fillers.</p></div><div><p class="font-bold text-main mb-1">Grammar (6.0):</p><p class="text-muted text-accent">Frequent past tense errors.</p></div></div>`; }
+  let part2Int, part2Sec = 60, part2Mode = 'prep';
+  function togglePart2() { const btn = document.getElementById('part2Btn'); if(part2Int) { clearInterval(part2Int); part2Int = null; btn.textContent = 'Resume'; return; } btn.textContent = 'Pause'; part2Int = setInterval(() => { part2Sec--; const m = Math.floor(part2Sec/60), s = (part2Sec%60).toString().padStart(2,'0'); document.getElementById('part2Timer').textContent = `${m}:${s}`; if(part2Sec <= 0) { clearInterval(part2Int); part2Int = null; if(part2Mode === 'prep') { part2Mode = 'speak'; part2Sec = 120; document.getElementById('part2Status').textContent = 'Speaking Time'; btn.textContent = 'Start Speaking'; } else { document.getElementById('part2Timer').textContent = 'Done'; btn.textContent = 'Finished'; btn.disabled = true; startExamTimer(3); } } }, 1000); }
+
+  // ==========================================
+  // 5. WRITING TASK 1 CHART (Chart.js)
+  // ==========================================
+  function renderTask1Chart(type) {
+    const ctx = document.getElementById('task1Chart').getContext('2d');
+    if(task1ChartInstance) task1ChartInstance.destroy();
+
+    const labels = ['1990', '1995', '2000', '2005', '2010'];
+    const vintageColors = { main: '#2C2621', accent: '#A33B20', success: '#2C4C3B', brass: '#B8860B', muted: '#7A6F62' };
+
+    const datasets = [
+      { label: 'Country A (Sales)', data: [10, 15, 20, 25, 30], borderColor: vintageColors.main, backgroundColor: vintageColors.main },
+      { label: 'Country B (Sales)', data: [5, 8, 12, 18, 22], borderColor: vintageColors.accent, backgroundColor: vintageColors.accent },
+      { label: 'Fuel Consumption', data: [100, 110, 130, 160, 200], borderColor: vintageColors.brass, backgroundColor: vintageColors.brass, borderDash: [5, 5] }
+    ];
+
+    let chartConfig = { type: type, data: { labels, datasets }, options: { responsive: true, plugins: { legend: { labels: { font: { family: 'Merriweather' }, color: vintageColors.main } } }, scales: type !== 'pie' ? { y: { grid: { color: '#D6CFC1' }, ticks: { color: vintageColors.muted } }, x: { grid: { display: false }, ticks: { color: vintageColors.muted } } } : {} } };
+    
+    if(type === 'pie') {
+      chartConfig.data = { labels: ['Country A', 'Country B', 'Fuel'], datasets: [{ data: [30, 22, 200], backgroundColor: [vintageColors.main, vintageColors.accent, vintageColors.brass] }] };
+    }
+
+    task1ChartInstance = new Chart(ctx, chartConfig);
+  }
+
+  // ==========================================
+  // 6. FUN & RELAXATION (Bonsai, Blind Box, Ambient)
+  // ==========================================
+  function updateBonsai() {
+    const sessions = state.focusSessions || 0;
+    const visual = document.getElementById('bonsaiVisual');
+    const status = document.getElementById('bonsaiStatus');
+    
+    if(sessions >= 10) { visual.textContent = '🌳'; status.textContent = 'A mighty oak! Keep it up.'; }
+    else if(sessions >= 5) { visual.textContent = '🪴'; status.textContent = 'Growing steadily. Good job.'; }
+    else { visual.textContent = '🌱'; status.textContent = 'Needs focus water.'; }
+  }
+
+  function openBlindBox() {
+    const text = blindBoxQuotes[Math.floor(Math.random() * blindBoxQuotes.length)];
+    document.getElementById('blindBoxText').textContent = `"${text}"`;
+    showToast('New inspiration unlocked!', 'success');
+  }
+
+  function toggleAmbient() {
+    const btn = document.getElementById('ambientBtn');
+    if(!ambientAudio) {
+      // Create a simple white/brown noise using Web Audio API for rain simulation
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioContext();
+      const bufferSize = 2 * ctx.sampleRate;
+      const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) { output[i] = Math.random() * 2 - 1; }
+      
+      const whiteNoise = ctx.createBufferSource();
+      whiteNoise.buffer = noiseBuffer;
+      whiteNoise.loop = true;
+      
+      // Filter to make it sound like rain (brown/pink noise)
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 400; 
+      
+      const gain = ctx.createGain();
+      gain.gain.value = 0.3;
+
+      whiteNoise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      whiteNoise.start(0);
+      
+      ambientAudio = { ctx, source: whiteNoise };
+      btn.textContent = '📻 Turn off Rain Sounds';
+      showToast('Playing: Gentle Rain', 'info');
+    } else {
+      ambientAudio.source.stop();
+      ambientAudio.ctx.close();
+      ambientAudio = null;
+      btn.textContent = '📻 Turn on Rain Sounds';
+      showToast('Silence restored.', 'info');
+    }
+  }
+
+  // ==========================================
+  // 7. FOCUS MODE & UTILS
+  // ==========================================
+  function toggleFocusMode() { document.getElementById('focusMode').classList.toggle('hidden'); document.body.style.overflow = document.getElementById('focusMode').classList.contains('hidden') ? '' : 'hidden'; }
+  let focusInt, focusSec = 1500;
+  function toggleFocusTimer() { 
+    const btn = document.getElementById('focusBtn'); 
+    if(focusInt) { clearInterval(focusInt); focusInt = null; btn.textContent = 'Resume'; return; } 
+    btn.textContent = 'Pause';
+    focusInt = setInterval(() => { 
+      focusSec--; document.getElementById('focusTimer').textContent = `${Math.floor(focusSec/60)}:${(focusSec%60).toString().padStart(2,'0')}`; 
+      document.getElementById('focusRing').style.strokeDashoffset = 283 * (1 - focusSec / 1500); 
+      if(focusSec <= 0) { 
+        clearInterval(focusInt); focusInt = null; btn.textContent = 'Start 25 min'; focusSec = 1500; 
+        document.getElementById('focusRing').style.strokeDashoffset = 283;
+        state.focusSessions = (state.focusSessions || 0) + 1; 
+        localStorage.setItem('ielts_state', JSON.stringify(state)); 
+        updateBonsai();
+        showToast('Session complete! Bonsai watered.', 'success'); 
+      } 
+    }, 1000); 
+  }
+  
+  function showToast(msg, type = 'info') { const container = document.getElementById('toastContainer'); const colors = { success: 'bg-success border-success', error: 'bg-accent border-accent', info: 'bg-main border-main' }; const toast = document.createElement('div'); toast.className = `pointer-events-auto ${colors[type]} text-paper px-5 py-3 border-2 text-sm font-serif font-bold flex items-center gap-2 shadow-vintage`; toast.innerHTML = `<span>${type === 'success' ? '✓' : 'i'}</span> ${msg}`; toast.style.animation = 'fadeIn 0.3s ease'; container.appendChild(toast); setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.3s'; setTimeout(() => toast.remove(), 300); }, 3000); }
+
+  document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
